@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-    Tests Import-Release.ps1 by replaying releases the archive already has.
+    Tests Import-Release.ps1 by replaying the newest releases in this archive.
 
 .DESCRIPTION
     Copies the archive to a temporary folder and rolls the copy back to before
-    firmware v1.15, firmware v1.20 and UsbMeter v1.0.2. Then it runs the watcher
-    and the importer against FNIRSI's live sites and checks that they rebuild the
-    same files, byte for byte. Your own copy isn't touched.
+    the newest firmware on each FNIRSI site and the newest UsbMeter. Then it runs
+    the watcher and the importer against FNIRSI's live sites and checks that they
+    rebuild the same files, byte for byte. Your own copy isn't touched.
 
     Works in Windows PowerShell 5.1 and PowerShell 7 on any OS.
 #>
@@ -24,29 +24,61 @@ function Assert([bool]$Ok, [string]$What) {
     else { Write-Host "FAIL  $What" -ForegroundColor Red; $script:failed++ }
 }
 function Read-Lf([string]$Path) { return [System.IO.File]::ReadAllText($Path).Replace("`r`n", "`n") }
+function Get-Archived([string]$Pattern) {
+    # The archive's versions, newest first.
+    return Get-ChildItem -LiteralPath $root | ForEach-Object { if ($_.Name -match $Pattern) { $Matches[1] } } |
+        Sort-Object { [version]$_ } -Descending
+}
 
 try {
     [void](New-Item -ItemType Directory -Path $copy)
     Get-ChildItem -LiteralPath $root | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $copy -Recurse
 
-    # Roll the copy back.
-    $gone = 'FNB58-firmware-v1.15', 'FNB58-firmware-v1.20', 'UsbMeter-software-v1.0.2.zip'
-    foreach ($name in $gone) { Remove-Item -LiteralPath (Join-Path $copy $name) -Recurse -Force }
+    # Pick what to replay: the newest firmware each FNIRSI site lists, and the
+    # newest UsbMeter. FNIRSI's Chinese site only lists its newest firmware, so a
+    # fixed version would stop being downloadable.
     $snapshotPath = Join-Path $copy 'tools/fnirsi-watch.json'
     $snapshot = [System.IO.File]::ReadAllText($snapshotPath) | ConvertFrom-Json
-    $kept = @($snapshot | Where-Object { $_.Version -notin '1.15', '1.20', '1.0' })
+    $archived = @(Get-Archived '^FNB58-firmware-v(\d+\.\d+)$')
+    $listed = @{}
+    foreach ($site in 'fnirsi.com', 'fnirsi.cn') {
+        $versions = @($snapshot | Where-Object { $_.Source -eq $site -and $_.Kind -like 'firmware*' } | ForEach-Object { $_.Version })
+        $listed[$site] = @($archived | Where-Object { $versions -contains $_ })
+    }
+    $fw = @(@($listed['fnirsi.com'])[0], @($listed['fnirsi.cn'])[0] | Where-Object { $_ } | Select-Object -Unique)
+    $software = @(Get-Archived '^UsbMeter-software-v(\d+\.\d+\.\d+)\.zip$')
+    $sw = $software[0]
+    if ($fw.Count -eq 0) { throw 'FNIRSI lists no firmware that the archive has.' }
+    Write-Host "Replaying firmware v$($fw -join ' and v') and UsbMeter v$sw."
+
+    # Roll the copy back.
+    $gone = @($fw | ForEach-Object { "FNB58-firmware-v$_" }) + "UsbMeter-software-v$sw.zip"
+    foreach ($name in $gone) { Remove-Item -LiteralPath (Join-Path $copy $name) -Recurse -Force }
+    # Whatever isn't a firmware version the archive has is UsbMeter or a manual.
+    # If both sites offer UsbMeter, replay fnirsi.cn's: it has had new versions
+    # first, and the two sites may pack the same version differently.
+    $cnUsbMeter = @($snapshot | Where-Object { $_.Kind -eq 'firmware list' -and $archived -notcontains $_.Version }).Count -gt 0
+    $kept = @($snapshot | Where-Object {
+        $_.Kind -eq 'manuals' -or ($_.Kind -eq 'updateTool' -and $cnUsbMeter) -or
+        ($_.Kind -like 'firmware*' -and $archived -contains $_.Version -and $fw -notcontains $_.Version)
+    })
+    # Two downloads FNIRSI never had, so the watcher reports them as removed.
+    $kept += [pscustomobject]@{ Source = 'fnirsi.com'; Kind = 'manuals'; Name = 'Replay manual.pdf'; Version = ''; Url = 'https://example.com/replay-manual.pdf' }
+    $kept += [pscustomobject]@{ Source = 'fnirsi.com'; Kind = 'firmwares'; Name = 'Replay firmware.zip'; Version = $fw[0]; Url = 'https://example.com/replay-firmware.zip' }
     [System.IO.File]::WriteAllText($snapshotPath, (ConvertTo-Json -InputObject $kept), $utf8NoBom)
 
+    # The README goes back to the versions that came before.
     $readmePath = Join-Path $copy 'README.md'
     $original = (Read-Lf (Join-Path $root 'README.md')) -split "`n"
-    $removedRows = '^\| \[\*\*v1\.(15|20)\*\*\]|^\| \*\*v1\.0\.2\*\*'
+    $fwRe = ($fw | ForEach-Object { [regex]::Escape($_) }) -join '|'
+    $removedRows = "^\| \[\*\*v(?:$fwRe)\*\*\]|^\| \*\*v$([regex]::Escape($sw))\*\*"
+    $fwBefore = @($archived | Where-Object { $fw -notcontains $_ })[0]
     $rolled = $original | Where-Object { $_ -notmatch $removedRows } | ForEach-Object {
-        if ($_ -match '<b>Firmware v|^The latest, v|^Get-FileHash \.|^sha256sum Fnb') { $_ -replace '1\.20', '1.14' }
-        elseif ($_ -match '\*\*UsbMeter v1\.0\.2\*\* \(') { $_ -replace '1\.0\.2', '0.0.9' }
+        if ($fw -contains $archived[0] -and $_ -match '<b>Firmware v|^The latest, v|^Get-FileHash \.|^sha256sum Fnb') {
+            $_ -replace [regex]::Escape($archived[0]), $fwBefore
+        } elseif ($_ -match "\*\*UsbMeter v$([regex]::Escape($sw))\*\* \(") { $_ -replace [regex]::Escape($sw), $software[1] }
         else { $_ }
     }
-    # A stand-in for the previous newest UsbMeter, so its quick download row is unique.
-    [System.IO.File]::WriteAllText((Join-Path $copy 'UsbMeter-software-v0.0.9.zip'), 'x', $utf8NoBom)
     [System.IO.File]::WriteAllText($readmePath, ($rolled -join "`n"), $utf8NoBom)
 
     # Watch, then import.
@@ -61,14 +93,19 @@ try {
     $files = @(foreach ($name in $gone) { Get-ChildItem -LiteralPath (Join-Path $root $name) -Recurse -File })
     foreach ($file in $files) {
         $rel = $file.FullName.Substring($root.Length + 1) -replace '\\', '/'
-        if ($rel -eq 'FNB58-firmware-v1.20/Readme.txt') { continue }   # translated by hand
+        # A folder with a Chinese changelog came from fnirsi.cn, and its Readme.txt
+        # was translated by hand. If fnirsi.com has that version too, the importer
+        # takes the English changelog from there instead.
+        if ($file.Name -like '*.txt' -and (Get-ChildItem -LiteralPath $file.DirectoryName | Where-Object { $_.Name -match '[^\x00-\x7F]' })) {
+            $onCom = $listed['fnirsi.com'] -contains ($file.Directory.Name -replace '^FNB58-firmware-v')
+            if ($file.Name -eq 'Readme.txt' -or $onCom) { continue }
+        }
         $made = Join-Path $copy $rel
         $same = (Test-Path -LiteralPath $made) -and
             (Get-FileHash -LiteralPath $made).Hash -eq (Get-FileHash -LiteralPath $file.FullName).Hash
         Assert $same "$rel is rebuilt byte for byte"
     }
 
-    Remove-Item -LiteralPath (Join-Path $copy 'UsbMeter-software-v0.0.9.zip')
     & (Join-Path $copy 'tools/Update-Checksums.ps1') | Out-Null
     Assert ((Read-Lf (Join-Path $copy 'SHA256SUMS')) -eq (Read-Lf (Join-Path $root 'SHA256SUMS'))) 'SHA256SUMS matches'
 
@@ -83,14 +120,18 @@ try {
     Assert ($latest.Count -eq 3) 'one latest badge per table'
 
     $info = [System.IO.File]::ReadAllText((Join-Path $out 'result.json')) | ConvertFrom-Json
-    Assert ($info.Ready -and $info.Draft) 'a Chinese-only changelog makes the pull request a draft'
+    Assert ($info.Ready -and $info.Draft) 'a new UsbMeter makes the pull request a draft'
+
+    $body = Read-Lf (Join-Path $out 'body.md')
+    Assert ($body -match 'Replay firmware\.zip\. The archive keeps its copy\.') 'removed firmware that the archive has is described as kept'
+    Assert ($body -notmatch 'Replay manual\.pdf\. The archive keeps' -and $body.Contains('<https://example.com/replay-manual.pdf>')) 'a removed manual asks you to check for a copy'
 
     if ($info.Leftover -eq 0) {
         # What the watcher compares, without fetching FNIRSI's pages again.
         $list = { param($Items) (@($Items | ForEach-Object { "$($_.Source)|$($_.Url)|$($_.Name)|$($_.Version)" }) | Sort-Object) -join "`n" }
         $saved = [System.IO.File]::ReadAllText($snapshotPath) | ConvertFrom-Json
-        $listed = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
-        Assert ((& $list $saved) -ceq (& $list $listed)) 'the new snapshot matches what FNIRSI lists'
+        $current = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
+        Assert ((& $list $saved) -ceq (& $list $current)) 'the new snapshot matches what FNIRSI lists'
     } else { Write-Host "note  $($info.Leftover) current listing(s) need a person" -ForegroundColor Yellow }
 } finally {
     Remove-Item -LiteralPath $copy -Recurse -Force -ErrorAction SilentlyContinue
