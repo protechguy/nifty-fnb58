@@ -95,7 +95,7 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 > UsbMeter v1.0.2 starts in Chinese but has a full English translation built in. To switch, click the menu button (the first of the four buttons at the top right, beside minimize, maximize and close), hover over **语言** (Language) and pick **English**. The change applies immediately and is saved to `FnirsiUsbMeter.ini`. The same menu also offers Traditional Chinese, Russian, Japanese, Portuguese and Spanish.
 
 > [!NOTE]
-> Windows only. FNIRSI doesn't offer a macOS or Linux version, but there are [community tools](#-related-projects) for both.
+> Windows 10 or 11 only. FNIRSI doesn't offer a macOS or Linux version, and [warns](https://www.fnirsi.com/pages/manuals-firmwares) that updating the firmware from a Mac may permanently brick the tester. There are unofficial [community tools](#-related-projects) for both systems.
 
 ## 📖 Manuals
 
@@ -103,8 +103,15 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 |---|---|---|---|
 | **v2.2** (English) ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2022‑11 | 22 | [`FNB58-manual-v2.2.pdf`](FNB58-manual-v2.2.pdf) |
 | v2 (English) | 2022‑08 | 22 | [`FNB58-manual-v2.pdf`](FNB58-manual-v2.pdf) |
+| Japanese (日本語) | 2024‑10 | 22 | [`FNB58-manual-ja.pdf`](FNB58-manual-ja.pdf) |
+| Russian (Русский) ³ | 2024‑02 | 16 | [`FNB58-manual-ru.pdf`](FNB58-manual-ru.pdf) |
+| Chinese (中文) | 2023‑03 | 24 | [`FNB58-manual-zh.pdf`](FNB58-manual-zh.pdf) |
 
 <sub>The v2.2 here is the high-resolution original. FNIRSI's site currently serves the same text with heavily compressed images. The firmware upgrade steps are on page 21 of the PDF.</sub>
+
+<sub>The Japanese, Russian and Chinese manuals don't carry a version number, so their dates are the ones stored in the PDFs. The Chinese one comes from [fnirsi.cn](https://www.fnirsi.cn/) and has a troubleshooting section the English manuals don't.</sub>
+
+<sub>³ FNIRSI removed the Russian manual from its download page in December 2026. Its cover says "FN58", but it's for the FNB58.</sub>
 
 ## 🚀 Upgrade guide
 
@@ -118,20 +125,22 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 
 ```mermaid
 flowchart LR
-    A["📦 Unzip UsbMeter<br/>and run it"] --> B["⏺️ Hold the middle button<br/>and plug USB into<br/>the PC port"]
+    A["📦 Unzip UsbMeter<br/>and run it"] --> B["⏺️ With the tester off,<br/>hold OK and plug USB<br/>into the PC port"]
     B --> C["✅ System tab shows<br/>Operating mode: bootloader"]
     C --> D["📂 Open the<br/>.ufn file"]
     D --> E["🔄 Click upgrade<br/>and wait"]
 ```
 
+To see which version you have now, open **Settings**, then **About** on the tester. Check it again after flashing.
+
 1. **Unzip UsbMeter v0.0.7** anywhere on your PC and run `UsbMeter.exe`.
-2. **Enter bootloader mode.** Hold down the middle button (center press of the back/forward toggle) while plugging a Micro USB cable into the port labeled **PC**, on the same edge as the buttons. The other Micro USB port, on the opposite edge, is a measuring input.
+2. **Enter bootloader mode.** Unplug everything so the tester is off. Hold down the middle (**OK**) button, which is the center press of the left/right toggle and not the separate **BACK** button. Keep holding it while you connect the port labeled **PC** to your computer. That port is on the same edge as the buttons; the other Micro USB port, on the opposite edge, is a measuring input. Use a Micro USB cable that carries data, because a charge-only cable won't work.
 3. **Confirm the connection.** UsbMeter should detect the device. On the **System** tab, check that it says `Operating mode: bootloader`.
 4. **Load the firmware.** Click the open file icon (yellow folder) and pick the `.ufn` file.
-5. **Flash it.** Click the upgrade icon (green recycle arrows) and wait for it to finish.
+5. **Flash it.** Click the upgrade icon (green recycle arrows) and wait. The tester restarts into its main screen when it's done.
 
 > [!WARNING]
-> Don't unplug the tester while it's flashing. If an upgrade stalls partway, reconnect the cable, enter bootloader mode again and repeat from step 3.
+> Use a Windows PC. FNIRSI warns that updating from a Mac may permanently brick the tester. Don't unplug it while it's flashing. If an upgrade stalls partway, reconnect the cable, enter bootloader mode again and repeat from step 3.
 
 ## ❓ FAQ
 
@@ -211,6 +220,9 @@ d0d8fd8098d46e956bacff3a662d8941494b8ffc3bd0fb10514a56f9e8d091b7  UsbMeter-softw
 97f5e46168be9a18decd80e014732d64916879cb4dd132e76273664b2da82670  UsbMeter-software-v0.0.6.zip
 8b621cade5a43c909052e87f2509fc9e3f2ec9c5d99be77393f365d95419e487  FNB58-manual-v2.2.pdf
 07d438d6abb1c2935b4a10153d1ea01eff873386d2368983d9294e84bcb3a689  FNB58-manual-v2.pdf
+ecc4013c17298043c9b9afe8dc7006015457e8758998cd213617d3fd3432c5f4  FNB58-manual-ja.pdf
+d9e2eed1db637b4db0ca874e3a455d8eb349b46fb809ce7295f507a8ce5ce39f  FNB58-manual-ru.pdf
+2b75c4613009b61c744a9e2bf7b4b94d4737d6549e6b8c64a863d4ea1b1578e6  FNB58-manual-zh.pdf
 ```
 <!-- sha256sums:end -->
 
@@ -225,7 +237,7 @@ These are separate, unofficial projects. All credit goes to their authors, and n
 **[dossalab/fnirsi-fnb58-firmware-update-tool](https://github.com/dossalab/fnirsi-fnb58-firmware-update-tool)** by [dossalab](https://github.com/dossalab) is a small command-line tool that flashes the `.ufn` files in this archive from Linux or macOS. You build it yourself with `make`.
 
 > [!WARNING]
-> We haven't found any reports of it flashing v1.20. One owner [flashed v1.15 from a Mac](https://github.com/dossalab/fnirsi-fnb58-firmware-update-tool/pull/10) with a fix that isn't in the tool yet, and another had [an update that never finished](https://github.com/dossalab/fnirsi-fnb58-firmware-update-tool/issues/5). If you can use a Windows PC, the [upgrade guide](#-upgrade-guide) is the safer route.
+> FNIRSI [says not to update from a Mac](https://www.fnirsi.com/pages/manuals-firmwares), because it may permanently brick the tester. We haven't found any reports of this tool flashing v1.20. One owner [flashed v1.15 from a Mac](https://github.com/dossalab/fnirsi-fnb58-firmware-update-tool/pull/10) with a fix that isn't in the tool yet, and another had [an update that never finished](https://github.com/dossalab/fnirsi-fnb58-firmware-update-tool/issues/5). If you can use a Windows PC, the [upgrade guide](#-upgrade-guide) is the safer route.
 
 **[yeckel/OpenFNB58](https://github.com/yeckel/OpenFNB58)** by [Libor Tomsik](https://github.com/yeckel) is an open-source app for Linux, macOS and Windows. It shows live charts over USB or Bluetooth and exports to CSV and Excel. The Mac app isn't signed, so [macOS may block it](https://github.com/yeckel/OpenFNB58/issues/5) at first. It doesn't flash firmware, and its latest release (September 2026) is older than firmware v1.20.
 
@@ -273,8 +285,8 @@ It started as a fork of [Rhomboid/fnb58-archive](https://github.com/Rhomboid/fnb
 │   ├── Import-Release.ps1   adds what the watcher found
 │   ├── Test-Import.ps1      replays past releases to test the import
 │   └── fnirsi-watch.json    what FNIRSI listed at the last update
-├── FNB58-manual-v2.2.pdf
-└── FNB58-manual-v2.pdf
+├── FNB58-manual-vX.pdf      English manuals
+└── FNB58-manual-LANG.pdf    Japanese, Russian and Chinese manuals
 ```
 
 </details>
@@ -285,7 +297,7 @@ It started as a fork of [Rhomboid/fnb58-archive](https://github.com/Rhomboid/fnb
 
 New firmware and UsbMeter versions normally arrive as a pull request from the release watcher, described below. Work through its *Before merging* list, then merge it. To add something by hand:
 
-1. Add the files using the same naming: `FNB58-firmware-vX.YY/`, `UsbMeter-software-vX.Y.Z.zip` or `FNB58-manual-vX.pdf`.
+1. Add the files using the same naming: `FNB58-firmware-vX.YY/`, `UsbMeter-software-vX.Y.Z.zip` or `FNB58-manual-vX.pdf`. Name a translated manual by its language code instead, such as `FNB58-manual-ja.pdf`.
 2. Run the checksum script from the repo root. It works in Windows PowerShell 5.1 and PowerShell 7 on any OS.
 
    ```powershell
