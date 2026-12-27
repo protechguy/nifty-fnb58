@@ -4,9 +4,10 @@
 
 .DESCRIPTION
     Finds every firmware image (FNB58-firmware-v*/*.ufn), UsbMeter zip
-    (UsbMeter-software-v*.zip) and manual (FNB58-manual-v*.pdf), hashes
+    (UsbMeter-software-v*.zip) and manual (FNB58-manual-*.pdf), hashes
     them with SHA-256 and writes SHA256SUMS, newest version first in each
-    group. The block between the sha256sums markers in README.md is
+    group. Manuals named by language (FNB58-manual-ja.pdf) come last, by
+    name. The block between the sha256sums markers in README.md is
     replaced with the same list so the two never drift apart.
 
     The output uses the standard "hash  path" format with LF line endings,
@@ -41,8 +42,10 @@ $endMarker = '<!-- sha256sums:end -->'
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 function Get-VersionKey([string]$Text) {
-    # Pulls "1.15" out of "FNB58-firmware-v1.15" or "0.0.7" out of "UsbMeter-software-v0.0.7.zip".
-    if ($Text -match 'v(\d+(?:\.\d+)+)') { return [version]$Matches[1] }
+    # Pulls "1.15" out of "FNB58-firmware-v1.15", "0.0.7" out of "UsbMeter-software-v0.0.7.zip"
+    # or "2" out of "FNB58-manual-v2.pdf". [version] needs a dot, so "2" becomes "2.0".
+    if ($Text -match '-v(\d+(?:\.\d+)+)') { return [version]$Matches[1] }
+    if ($Text -match '-v(\d+)') { return [version]"$($Matches[1]).0" }
     return [version]'0.0'
 }
 
@@ -56,12 +59,12 @@ $groups = @(
     @{ Files = @(Get-ChildItem -Path $root -Directory -Filter 'FNB58-firmware-v*' |
                  ForEach-Object { Get-ChildItem -Path $_.FullName -File -Filter '*.ufn' }); Key = { Get-VersionKey $_.Directory.Name } },
     @{ Files = @(Get-ChildItem -Path $root -File -Filter 'UsbMeter-software-v*.zip'); Key = { Get-VersionKey $_.Name } },
-    @{ Files = @(Get-ChildItem -Path $root -File -Filter 'FNB58-manual-v*.pdf'); Key = { Get-VersionKey $_.Name } }
+    @{ Files = @(Get-ChildItem -Path $root -File -Filter 'FNB58-manual-*.pdf'); Key = { Get-VersionKey $_.Name } }
 )
 
 $lines = New-Object System.Collections.Generic.List[string]
 foreach ($group in $groups) {
-    foreach ($file in ($group.Files | Sort-Object -Property @{ Expression = $group.Key; Descending = $true })) {
+    foreach ($file in ($group.Files | Sort-Object -Property @{ Expression = $group.Key; Descending = $true }, Name)) {
         $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $file.FullName).Hash.ToLowerInvariant()
         $lines.Add("$hash  $(Get-RelativePath $file.FullName)")
     }
