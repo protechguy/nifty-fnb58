@@ -78,6 +78,13 @@
   },
   {
     "Source": "fnirsi.com",
+    "Kind": "firmwares",
+    "Name": "FNB58 Firmware V1.20.zip",
+    "Version": "1.20",
+    "Url": "https://cdn.shopify.com/s/files/1/0694/8310/2426/files/FNB58_V1.20.zip"
+  },
+  {
+    "Source": "fnirsi.com",
     "Kind": "manuals",
     "Name": "FNB58 Manual (JP).pdf",
     "Version": "",
@@ -89,12 +96,5 @@
     "Name": "FNB58 Manual (EN).pdf",
     "Version": "",
     "Url": "https://cdn.shopify.com/s/files/1/0694/8310/2426/files/FNB58-_Manual.pdf"
-  },
-  {
-    "Source": "fnirsi.com",
-    "Kind": "updateTool",
-    "Name": "UsbMeter Software.zip",
-    "Version": "",
-    "Url": "https://drive.google.com/file/d/1chruZRAY4vDUBlaVWP2WfCTC4F2iocrL/view"
   }
 ]
