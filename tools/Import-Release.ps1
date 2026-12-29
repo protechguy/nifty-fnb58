@@ -280,7 +280,7 @@ function Import-Firmware($Item, $Ufn, $Texts) {
     if ($isNewest) {
         $when = if ($date) { "latest $([char]0x00B7) " + $date.ToString('MMMM yyyy', $invariant) } else { 'latest' }
         Edit-Readme 'firmware download card' '<b>Firmware v[\d.]+</b><br><sub>latest[^<]*</sub><br><br><a href="[^"]+"><code>[^<]+</code></a>' {
-            "<b>Firmware v$version</b><br><sub>$when</sub><br><br><a href=`"$folderName/$ufnName`"><code>$ufnName</code></a>" }
+            "<b>Firmware v$version</b><br><sub>$when</sub><br><br><a href=`"$folderName/$ufnName`?raw=true`"><code>$ufnName</code></a>" }
         Edit-Readme 'FAQ on which firmware to install' '^The latest, v[\d.]+, ' { "The latest, v$version, " }
         Edit-Readme 'PowerShell hash example' '^Get-FileHash \.\\Fnb58V[\d.]+\.ufn' { "Get-FileHash .\$ufnName" }
         Edit-Readme 'sha256sum example' '^sha256sum Fnb58V[\d.]+\.ufn' { "sha256sum $ufnName" }
@@ -330,12 +330,12 @@ function Import-Software($Item, $Exe, $Entries, $Texts, [string]$ZipPath) {
         $script:readme = [regex]::Replace($script:readme, $rowPattern, { param($m) $m.Value.Replace($LatestBadge, '') }, 'Multiline')
     }
     $shownDate = (Format-Date $built) -replace '-', $NbHyphen
-    Add-TableRow 'PC software' $rowPattern $version "| **v$version**$badge | $shownDate | [zip]($name) | TODO: describe this version |"
+    Add-TableRow 'PC software' $rowPattern $version "| **v$version**$badge | $shownDate | [zip]($name`?raw=true) | TODO: describe this version |"
     if ($isNewest) {
         $old = [regex]::Escape($previous[0])
         $when = $built.ToString('MMMM yyyy', $invariant)
         Edit-Readme 'quick download note on the newest UsbMeter' "\*\*UsbMeter v$old\*\* \([^)]*\): \[``[^``]+``\]\([^)]+\)" {
-            "**UsbMeter v$version** ($when): [``$name``]($name)" }
+            "**UsbMeter v$version** ($when): [``$name``]($name`?raw=true)" }
     }
 
     $script:draft = $true

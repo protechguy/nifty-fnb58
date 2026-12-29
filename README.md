@@ -15,16 +15,16 @@
 
 <table>
 <tr>
-<td align="center" width="33%"><img src=".github/assets/icon-chip.svg" width="44" alt=""><br><b>Firmware v1.20</b><br><sub>latest · December 2026</sub><br><br><a href="FNB58-firmware-v1.20/Fnb58V1.20.ufn"><code>Fnb58V1.20.ufn</code></a></td>
-<td align="center" width="33%"><img src=".github/assets/icon-app.svg" width="44" alt=""><br><b>UsbMeter v0.0.7</b><br><sub>Windows flashing and logging app</sub><br><br><a href="UsbMeter-software-v0.0.7.zip"><code>UsbMeter-software-v0.0.7.zip</code></a></td>
-<td align="center" width="33%"><img src=".github/assets/icon-book.svg" width="44" alt=""><br><b>User manual v2.2</b><br><sub>English · 22 pages</sub><br><br><a href="FNB58-manual-v2.2.pdf"><code>FNB58-manual-v2.2.pdf</code></a></td>
+<td align="center" width="33%"><img src=".github/assets/icon-chip.svg" width="44" alt=""><br><b>Firmware v1.20</b><br><sub>latest · December 2026</sub><br><br><a href="FNB58-firmware-v1.20/Fnb58V1.20.ufn?raw=true"><code>Fnb58V1.20.ufn</code></a></td>
+<td align="center" width="33%"><img src=".github/assets/icon-app.svg" width="44" alt=""><br><b>UsbMeter v0.0.7</b><br><sub>Windows flashing and logging app</sub><br><br><a href="UsbMeter-software-v0.0.7.zip?raw=true"><code>UsbMeter-software-v0.0.7.zip</code></a></td>
+<td align="center" width="33%"><img src=".github/assets/icon-book.svg" width="44" alt=""><br><b>User manual v2.2</b><br><sub>English · 22 pages</sub><br><br><a href="FNB58-manual-v2.2.pdf?raw=true"><code>FNB58-manual-v2.2.pdf</code></a></td>
 </tr>
 </table>
 
 > [!TIP]
 > New to flashing? Grab the firmware and UsbMeter v0.0.7 above, then follow the [upgrade guide](#-upgrade-guide).
 >
-> Already on firmware v1.20 or newer? You can use FNIRSI's new Windows PC app, **UsbMeter v1.0.2** (December 2026): [`UsbMeter-software-v1.0.2.zip`](UsbMeter-software-v1.0.2.zip). [Read this first](#-pc-software).
+> Already on firmware v1.20 or newer? You can use FNIRSI's new Windows PC app, **UsbMeter v1.0.2** (December 2026): [`UsbMeter-software-v1.0.2.zip`](UsbMeter-software-v1.0.2.zip?raw=true). [Read this first](#-pc-software).
 >
 > Want to hear about new firmware? Click **Watch → Custom → Releases** at the top of this page. Every version is published as a [release](https://github.com/protechguy/nifty-fnb58/releases), and the [latest one](https://github.com/protechguy/nifty-fnb58/releases/latest) always points at the newest `.ufn`.
 
@@ -82,9 +82,9 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 
 | Version | Built | Download | Notes |
 |---|---|---|---|
-| **v1.0.2** ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2026‑12‑07 | [zip](UsbMeter-software-v1.0.2.zip) | New app for FNB48S, FNB58 and FNB-C2. 64-bit installer ² |
-| **v0.0.7** | 2025‑09‑23 | [zip](UsbMeter-software-v0.0.7.zip) | Portable. FNIRSI's current release on fnirsi.com |
-| v0.0.6 | 2022‑06‑29 | [zip](UsbMeter-software-v0.0.6.zip) | Portable. No longer offered by FNIRSI |
+| **v1.0.2** ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2026‑12‑07 | [zip](UsbMeter-software-v1.0.2.zip?raw=true) | New app for FNB48S, FNB58 and FNB-C2. 64-bit installer ² |
+| **v0.0.7** | 2025‑09‑23 | [zip](UsbMeter-software-v0.0.7.zip?raw=true) | Portable. FNIRSI's current release on fnirsi.com |
+| v0.0.6 | 2022‑06‑29 | [zip](UsbMeter-software-v0.0.6.zip?raw=true) | Portable. No longer offered by FNIRSI |
 
 <sub>² Only on FNIRSI's Chinese site, [fnirsi.cn](https://www.fnirsi.cn/firmware.html), so far. The zip is unchanged: it holds `FnirsiUsbMeter_V1.0.2_x64.exe` and a Chinese changelog calling this the first official release of the new PC software. It reads correctly on an FNB58 running firmware v1.20, but needs that firmware first, so the upgrade guide below still uses v0.0.7.</sub>
 
@@ -101,11 +101,11 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 
 | Manual | Date | Pages | Download |
 |---|---|---|---|
-| **v2.2** (English) ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2022‑11 | 22 | [`FNB58-manual-v2.2.pdf`](FNB58-manual-v2.2.pdf) |
-| v2 (English) | 2022‑08 | 22 | [`FNB58-manual-v2.pdf`](FNB58-manual-v2.pdf) |
-| Japanese (日本語) | 2024‑10 | 22 | [`FNB58-manual-ja.pdf`](FNB58-manual-ja.pdf) |
-| Russian (Русский) ³ | 2024‑02 | 16 | [`FNB58-manual-ru.pdf`](FNB58-manual-ru.pdf) |
-| Chinese (中文) | 2023‑03 | 24 | [`FNB58-manual-zh.pdf`](FNB58-manual-zh.pdf) |
+| **v2.2** (English) ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2022‑11 | 22 | [`FNB58-manual-v2.2.pdf`](FNB58-manual-v2.2.pdf?raw=true) |
+| v2 (English) | 2022‑08 | 22 | [`FNB58-manual-v2.pdf`](FNB58-manual-v2.pdf?raw=true) |
+| Japanese (日本語) | 2024‑10 | 22 | [`FNB58-manual-ja.pdf`](FNB58-manual-ja.pdf?raw=true) |
+| Russian (Русский) ³ | 2024‑02 | 16 | [`FNB58-manual-ru.pdf`](FNB58-manual-ru.pdf?raw=true) |
+| Chinese (中文) | 2023‑03 | 24 | [`FNB58-manual-zh.pdf`](FNB58-manual-zh.pdf?raw=true) |
 
 <sub>The v2.2 here is the high-resolution original. FNIRSI's site currently serves the same text with heavily compressed images. The firmware upgrade steps are on page 21 of the PDF.</sub>
 
@@ -140,7 +140,7 @@ To see which version you have now, open **Settings**, then **About** on the test
 5. **Flash it.** Click the upgrade icon (green recycle arrows) and wait. The tester restarts into its main screen when it's done.
 
 > [!WARNING]
-> Use a Windows PC. FNIRSI warns that updating from a Mac may permanently brick the tester. Don't unplug it while it's flashing. If an upgrade stalls partway, reconnect the cable, enter bootloader mode again and repeat from step 3.
+> Use a Windows PC. FNIRSI warns that updating from a Mac may permanently brick the tester. Don't unplug it while it's flashing. If an upgrade stalls partway, reconnect the cable, enter bootloader mode again and repeat from step 3. If it keeps stalling, see the [FAQ](#-faq).
 
 ## ❓ FAQ
 
@@ -149,6 +149,20 @@ To see which version you have now, open **Settings**, then **About** on the test
 <br>
 
 Power the unit from the PC port (the Micro USB port on the button edge) when detecting PD. The tester then stays powered while the USB-C port cycles its voltage, which is more reliable than rebooting.
+
+</details>
+
+<details>
+<summary><b>The update got stuck, or the tester looks dead. What can I do?</b></summary>
+<br>
+
+Don't give up after one try. FNIRSI's manuals don't cover this, so these tips come from [three owners](https://github.com/Rhomboid/fnb58-archive/issues/1) whose updates stopped partway, at anywhere from 0% to 76%. All three got their tester working again, one of them on the seventh try.
+
+1. **Free up the PC.** Close other programs and unplug USB devices you don't need.
+2. **Try again.** Once you're sure the progress has stopped moving, unplug the tester, enter bootloader mode and repeat the [upgrade guide](#-upgrade-guide) from step 2. Expect to do this more than once.
+3. **If nothing happens on the PC port,** unplug everything. Hold down the middle (**OK**) button and plug the tester's USB-A plug into a USB port on your computer. One owner's tester started its bootloader this way after it seemed dead. Leave it plugged in, connect the PC port to your computer as well, and carry on from step 3 of the upgrade guide.
+
+If none of that works, ask the seller or [FNIRSI support](https://www.fnirsi.com/pages/contact).
 
 </details>
 
@@ -262,6 +276,8 @@ These read measurements from the tester and don't flash firmware. We haven't tri
 ## 📁 About this archive
 
 This is an unofficial, community-maintained archive. It isn't affiliated with FNIRSI. Files come straight from FNIRSI's official downloads and are committed unchanged.
+
+The firmware, PC software and manuals belong to FNIRSI, and this repo claims no rights to them. If you represent FNIRSI and want something changed or removed, please [open an issue](https://github.com/protechguy/nifty-fnb58/issues/new).
 
 It started as a fork of [Rhomboid/fnb58-archive](https://github.com/Rhomboid/fnb58-archive), which hasn't been updated since July 2023. This repo is actively maintained and tracks every release FNIRSI publishes. Its sibling, [protechguy/nifty-fnac-28](https://github.com/protechguy/nifty-fnac-28), does the same for the FNAC-28.
 
