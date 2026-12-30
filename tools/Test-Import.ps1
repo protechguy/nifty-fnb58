@@ -8,6 +8,8 @@
     the watcher and the importer against FNIRSI's live sites and checks that they
     rebuild the same files, byte for byte. Your own copy isn't touched.
 
+    It also imports the plain UsbMeter .exe that FNIRSI lists as a new version.
+
     Works in Windows PowerShell 5.1 and PowerShell 7 on any OS.
 #>
 [CmdletBinding()]
@@ -16,6 +18,7 @@ param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+Add-Type -AssemblyName System.IO.Compression.FileSystem
 $copy = Join-Path ([System.IO.Path]::GetTempPath()) ('fnb58-replay-' + [guid]::NewGuid().ToString('N'))
 $script:failed = 0
 
@@ -55,11 +58,12 @@ try {
     $gone = @($fw | ForEach-Object { "FNB58-firmware-v$_" }) + "UsbMeter-software-v$sw.zip"
     foreach ($name in $gone) { Remove-Item -LiteralPath (Join-Path $copy $name) -Recurse -Force }
     # Whatever isn't a firmware version the archive has is UsbMeter or a manual.
-    # If both sites offer UsbMeter, replay fnirsi.cn's: it has had new versions
-    # first, and the two sites may pack the same version differently.
+    # If both sites offer UsbMeter as a zip, replay fnirsi.cn's: it has had new
+    # versions first, and the two sites may pack the same version differently. A
+    # plain .exe is always replayed: it has to match the one in the zip.
     $cnUsbMeter = @($snapshot | Where-Object { $_.Kind -eq 'firmware list' -and $archived -notcontains $_.Version }).Count -gt 0
     $kept = @($snapshot | Where-Object {
-        $_.Kind -eq 'manuals' -or ($_.Kind -eq 'updateTool' -and $cnUsbMeter) -or
+        $_.Kind -eq 'manuals' -or ($_.Kind -eq 'updateTool' -and $cnUsbMeter -and $_.Name -notmatch '\.exe$') -or
         ($_.Kind -like 'firmware*' -and $archived -contains $_.Version -and $fw -notcontains $_.Version)
     })
     # Two downloads FNIRSI never had, so the watcher reports them as removed.
@@ -93,12 +97,13 @@ try {
     $files = @(foreach ($name in $gone) { Get-ChildItem -LiteralPath (Join-Path $root $name) -Recurse -File })
     foreach ($file in $files) {
         $rel = $file.FullName.Substring($root.Length + 1) -replace '\\', '/'
-        # A folder with a Chinese changelog came from fnirsi.cn, and its Readme.txt
-        # was translated by hand. If fnirsi.com has that version too, the importer
-        # takes the English changelog from there instead.
+        # A folder with a Chinese changelog came from fnirsi.cn first. If fnirsi.com
+        # has that version too, the importer takes only the English Readme.txt from
+        # there, and the archive should have the same one. If it doesn't, the
+        # archive's Readme.txt was translated by hand.
         if ($file.Name -like '*.txt' -and (Get-ChildItem -LiteralPath $file.DirectoryName | Where-Object { $_.Name -match '[^\x00-\x7F]' })) {
             $onCom = $listed['fnirsi.com'] -contains ($file.Directory.Name -replace '^FNB58-firmware-v')
-            if ($file.Name -eq 'Readme.txt' -or $onCom) { continue }
+            if (($file.Name -eq 'Readme.txt') -ne $onCom) { continue }
         }
         $made = Join-Path $copy $rel
         $same = (Test-Path -LiteralPath $made) -and
@@ -126,13 +131,63 @@ try {
     Assert ($body -match 'Replay firmware\.zip\. The archive keeps its copy\.') 'removed firmware that the archive has is described as kept'
     Assert ($body -notmatch 'Replay manual\.pdf\. The archive keeps' -and $body.Contains('<https://example.com/replay-manual.pdf>')) 'a removed manual asks you to check for a copy'
 
+    # A plain UsbMeter .exe of a version the archive has must match the one in its
+    # zip. Without this, a mismatch would only show up as a note below.
+    $current = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
+    foreach ($item in @($current | Where-Object { $_.Kind -eq 'updateTool' -and $_.Name -match '\.exe$' -and $software -contains $_.Version })) {
+        Assert ($body.Contains("UsbMeter v$($item.Version) is now listed on $($item.Source) too, byte-identical to the .exe in the zip")) "$($item.Name) matches the one in the zip"
+    }
+
     if ($info.Leftover -eq 0) {
         # What the watcher compares, without fetching FNIRSI's pages again.
         $list = { param($Items) (@($Items | ForEach-Object { "$($_.Source)|$($_.Url)|$($_.Name)|$($_.Version)" }) | Sort-Object) -join "`n" }
         $saved = [System.IO.File]::ReadAllText($snapshotPath) | ConvertFrom-Json
-        $current = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
         Assert ((& $list $saved) -ceq (& $list $current)) 'the new snapshot matches what FNIRSI lists'
     } else { Write-Host "note  $($info.Leftover) current listing(s) need a person" -ForegroundColor Yellow }
+
+    # Import a plain UsbMeter .exe as if its version were new. The one FNIRSI lists
+    # now stands in for it. A zip that's only named .exe has to be refused.
+    $current = @(([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current)
+    $bare = @($current | Where-Object { $_.Kind -eq 'updateTool' -and $_.Name -match '\.exe$' -and $_.Version })[0]
+    $notExe = @($current | Where-Object { $_.Kind -like 'firmware*' -and $_.Url -match '\.zip(\?|$)' })[0]
+    if ($bare -and $notExe) {
+        $v = $bare.Version
+        $zipName = "UsbMeter-software-v$v.zip"
+        $zipPath = Join-Path $copy $zipName
+        if (Test-Path -LiteralPath $zipPath) { Remove-Item -LiteralPath $zipPath }
+        $row = "^\| \*\*v$([regex]::Escape($v))\*\*"
+        [System.IO.File]::WriteAllText($readmePath, (@($rolled | Where-Object { $_ -notmatch $row }) -join "`n"), $utf8NoBom)
+        $fake = [pscustomobject]@{ Source = 'fnirsi.com'; Kind = 'updateTool'; Name = 'FnirsiUsbMeter_V9.9.9_x64.exe'; Version = '9.9.9'; Url = $notExe.Url }
+        $changes = [pscustomobject]@{ Added = @($bare, $fake); Changed = @(); Removed = @(); Current = $current }
+        [System.IO.File]::WriteAllText($changesPath, (ConvertTo-Json -InputObject $changes -Depth 4), $utf8NoBom)
+        & (Join-Path $copy 'tools/Import-Release.ps1') -ChangesPath $changesPath -OutDir $out
+
+        $made = @()
+        if (Test-Path -LiteralPath $zipPath) {
+            $zip = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
+            try { $made = @($zip.Entries | ForEach-Object { $_.FullName }) } finally { $zip.Dispose() }
+        }
+        Assert (($made -join '|') -ceq $bare.Name) "a new plain .exe is saved in $zipName"
+        $info = [System.IO.File]::ReadAllText((Join-Path $out 'result.json')) | ConvertFrom-Json
+        Assert ($info.Title -ceq "Add UsbMeter v$v" -and $info.Draft) 'a new plain .exe makes a draft pull request'
+        $result = (Read-Lf $readmePath) -split "`n"
+        Assert (@($result | Where-Object { $_ -match $row -and $_.Contains("($zipName)") }).Count -eq 1) "a new plain .exe gets a README row"
+        $body = Read-Lf (Join-Path $out 'body.md')
+        if (-not @(Get-ChildItem -LiteralPath $copy -Filter 'UsbMeter-software-v*.zip' | Where-Object { $_.Name -match 'v([\d.]+)\.zip$' -and [version]$Matches[1] -gt [version]$v })) {
+            Assert (@($result | Where-Object { $_.Contains("**UsbMeter v$v** (") -and $_.Contains("]($zipName)") }).Count -eq 1 -and
+                -not $body.Contains("The script couldn't find it")) 'a new plain .exe updates the README download link'
+            Assert ($body.Contains('TODO in the quick download note')) 'the missing date in the quick download note is a to-do'
+        }
+        Assert ($info.Leftover -eq 1 -and $body.Contains("it isn't a Windows program") -and
+            -not (Test-Path -LiteralPath (Join-Path $copy 'UsbMeter-software-v9.9.9.zip'))) 'a file only named .exe is left for a person'
+
+        # Import it again: FNIRSI's file has to match the one that was just zipped.
+        $changes.Added = @($bare)
+        [System.IO.File]::WriteAllText($changesPath, (ConvertTo-Json -InputObject $changes -Depth 4), $utf8NoBom)
+        & (Join-Path $copy 'tools/Import-Release.ps1') -ChangesPath $changesPath -OutDir $out
+        $body = Read-Lf (Join-Path $out 'body.md')
+        Assert ($body.Contains("UsbMeter v$v is now listed on $($bare.Source) too, byte-identical to the .exe in the zip")) 'the .exe in the new zip is unchanged'
+    } else { Write-Host 'note  FNIRSI lists no plain UsbMeter .exe, so importing one is not tested' -ForegroundColor Yellow }
 } finally {
     Remove-Item -LiteralPath $copy -Recurse -Force -ErrorAction SilentlyContinue
 }
