@@ -55,11 +55,12 @@ try {
     $gone = @($fw | ForEach-Object { "FNB58-firmware-v$_" }) + "UsbMeter-software-v$sw.zip"
     foreach ($name in $gone) { Remove-Item -LiteralPath (Join-Path $copy $name) -Recurse -Force }
     # Whatever isn't a firmware version the archive has is UsbMeter or a manual.
-    # If both sites offer UsbMeter, replay fnirsi.cn's: it has had new versions
-    # first, and the two sites may pack the same version differently.
+    # If both sites offer UsbMeter as a zip, replay fnirsi.cn's: it has had new
+    # versions first, and the two sites may pack the same version differently. A
+    # plain .exe is always replayed: it has to match the one in the zip.
     $cnUsbMeter = @($snapshot | Where-Object { $_.Kind -eq 'firmware list' -and $archived -notcontains $_.Version }).Count -gt 0
     $kept = @($snapshot | Where-Object {
-        $_.Kind -eq 'manuals' -or ($_.Kind -eq 'updateTool' -and $cnUsbMeter) -or
+        $_.Kind -eq 'manuals' -or ($_.Kind -eq 'updateTool' -and $cnUsbMeter -and $_.Name -notmatch '\.exe$') -or
         ($_.Kind -like 'firmware*' -and $archived -contains $_.Version -and $fw -notcontains $_.Version)
     })
     # Two downloads FNIRSI never had, so the watcher reports them as removed.
@@ -93,12 +94,13 @@ try {
     $files = @(foreach ($name in $gone) { Get-ChildItem -LiteralPath (Join-Path $root $name) -Recurse -File })
     foreach ($file in $files) {
         $rel = $file.FullName.Substring($root.Length + 1) -replace '\\', '/'
-        # A folder with a Chinese changelog came from fnirsi.cn, and its Readme.txt
-        # was translated by hand. If fnirsi.com has that version too, the importer
-        # takes the English changelog from there instead.
+        # A folder with a Chinese changelog came from fnirsi.cn first. If fnirsi.com
+        # has that version too, the importer takes only the English Readme.txt from
+        # there, and the archive should have the same one. If it doesn't, the
+        # archive's Readme.txt was translated by hand.
         if ($file.Name -like '*.txt' -and (Get-ChildItem -LiteralPath $file.DirectoryName | Where-Object { $_.Name -match '[^\x00-\x7F]' })) {
             $onCom = $listed['fnirsi.com'] -contains ($file.Directory.Name -replace '^FNB58-firmware-v')
-            if ($file.Name -eq 'Readme.txt' -or $onCom) { continue }
+            if (($file.Name -eq 'Readme.txt') -ne $onCom) { continue }
         }
         $made = Join-Path $copy $rel
         $same = (Test-Path -LiteralPath $made) -and
@@ -126,11 +128,17 @@ try {
     Assert ($body -match 'Replay firmware\.zip\. The archive keeps its copy\.') 'removed firmware that the archive has is described as kept'
     Assert ($body -notmatch 'Replay manual\.pdf\. The archive keeps' -and $body.Contains('<https://example.com/replay-manual.pdf>')) 'a removed manual asks you to check for a copy'
 
+    # A plain UsbMeter .exe of a version the archive has must match the one in its
+    # zip. Without this, a mismatch would only show up as a note below.
+    $current = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
+    foreach ($item in @($current | Where-Object { $_.Kind -eq 'updateTool' -and $_.Name -match '\.exe$' -and $software -contains $_.Version })) {
+        Assert ($body.Contains("UsbMeter v$($item.Version) is now listed on $($item.Source) too, byte-identical to the .exe in the zip")) "$($item.Name) matches the one in the zip"
+    }
+
     if ($info.Leftover -eq 0) {
         # What the watcher compares, without fetching FNIRSI's pages again.
         $list = { param($Items) (@($Items | ForEach-Object { "$($_.Source)|$($_.Url)|$($_.Name)|$($_.Version)" }) | Sort-Object) -join "`n" }
         $saved = [System.IO.File]::ReadAllText($snapshotPath) | ConvertFrom-Json
-        $current = ([System.IO.File]::ReadAllText($changesPath) | ConvertFrom-Json).Current
         Assert ((& $list $saved) -ceq (& $list $current)) 'the new snapshot matches what FNIRSI lists'
     } else { Write-Host "note  $($info.Leftover) current listing(s) need a person" -ForegroundColor Yellow }
 } finally {

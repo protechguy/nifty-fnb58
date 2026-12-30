@@ -69,12 +69,12 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 | [**v0.63**](FNB58-firmware-v0.63) | 2022‑10‑16 | More Xiaomi charger compatibility, power display on PD trigger |
 | [**v0.50**](FNB58-firmware-v0.50) | 2022‑09‑06 | Fixed PD/PPS restart issue |
 
-<sub>¹ v1.20 is so far only published on FNIRSI's Chinese site, [fnirsi.cn](https://www.fnirsi.cn/firmware.html). Its `Readme.txt` is an English translation of the original `更新日志.txt`, which is kept alongside it.</sub>
+<sub>¹ v1.20 came out on FNIRSI's Chinese site, [fnirsi.cn](https://www.fnirsi.cn/firmware.html), first. fnirsi.com now offers the same `.ufn`, and its English changelog, `Readme.txt`, dates v1.20 to 2026-12-09. The date above is from the Chinese one, `更新日志.txt`, which is kept alongside it.</sub>
 
 <sub>FNIRSI doesn't offer 1.00 to 1.02, 1.04 to 1.10, 1.12 or 1.16 to 1.19 for download.</sub>
 
 > [!CAUTION]
-> Avoid v1.17 if you come across it elsewhere. FNIRSI's v1.18 notes say it fixed a green screen on some devices after flashing v1.17, and neither version is available from FNIRSI.
+> Avoid v1.17 if you come across it elsewhere. FNIRSI's Chinese v1.18 notes say it fixed a green screen on some devices after flashing v1.17, and neither version is available from FNIRSI.
 
 ## 💻 PC software
 
@@ -82,14 +82,14 @@ Every `.ufn` file is byte-identical to FNIRSI's official download (checked 2026-
 
 | Version | Built | Download | Notes |
 |---|---|---|---|
-| **v1.0.2** ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2026‑12‑07 | [zip](UsbMeter-software-v1.0.2.zip) | New app for FNB48S, FNB58 and FNB-C2. 64-bit installer ² |
-| **v0.0.7** | 2025‑09‑23 | [zip](UsbMeter-software-v0.0.7.zip) | Portable. FNIRSI's current release on fnirsi.com |
+| **v1.0.2** ![latest](https://img.shields.io/badge/latest-2ea44f?style=flat-square) | 2026‑12‑07 | [zip](UsbMeter-software-v1.0.2.zip) | New app for FNB48S, FNB48P, FNB58 and FNB-C2. On the FNB58, needs firmware v1.20 or newer. 64-bit installer ² |
+| **v0.0.7** | 2025‑09‑23 | [zip](UsbMeter-software-v0.0.7.zip) | Portable. FNIRSI lists it for FNB58 firmware below v1.20 |
 | v0.0.6 | 2022‑06‑29 | [zip](UsbMeter-software-v0.0.6.zip) | Portable. No longer offered by FNIRSI |
 
-<sub>² Only on FNIRSI's Chinese site, [fnirsi.cn](https://www.fnirsi.cn/firmware.html), so far. The zip is unchanged: it holds `FnirsiUsbMeter_V1.0.2_x64.exe` and a Chinese changelog calling this the first official release of the new PC software. It reads correctly on an FNB58 running firmware v1.20, but needs that firmware first, so the upgrade guide below still uses v0.0.7.</sub>
+<sub>² The zip is unchanged from [fnirsi.cn](https://www.fnirsi.cn/firmware.html): it holds `FnirsiUsbMeter_V1.0.2_x64.exe` and a Chinese changelog calling this the first official release of the new PC software. It reads correctly on an FNB58 running firmware v1.20, but needs that firmware first, so the upgrade guide below still uses v0.0.7. FNIRSI's [software page](https://www.fnirsi.com/pages/software-downloads) offers both versions too. Its v1.0.2 download is the same installer without the zip.</sub>
 
 > [!WARNING]
-> UsbMeter v1.0.2 needs FNB58 firmware **v1.20** or newer, which added the protocol the new app uses. On older firmware it still connects, but the readings come out roughly 10x too high: volts, amps and even the tester's temperature, which shows several hundred degrees. Flash v1.20 with UsbMeter v0.0.7 first, using the [upgrade guide](#-upgrade-guide), then switch to v1.0.2.
+> UsbMeter v1.0.2 needs FNB58 firmware **v1.20** or newer ([FNIRSI says so too](https://www.fnirsi.com/pages/software-downloads)), which added the protocol the new app uses. On older firmware it still connects, but the readings come out roughly 10x too high: volts, amps and even the tester's temperature, which shows several hundred degrees. Flash v1.20 with UsbMeter v0.0.7 first, using the [upgrade guide](#-upgrade-guide), then switch to v1.0.2.
 
 > [!TIP]
 > UsbMeter v1.0.2 starts in Chinese but has a full English translation built in. To switch, click the menu button (the first of the four buttons at the top right, beside minimize, maximize and close), hover over **语言** (Language) and pick **English**. The change applies immediately and is saved to `FnirsiUsbMeter.ini`. The same menu also offers Traditional Chinese, Russian, Japanese, Portuguese and Spanish.
@@ -318,7 +318,7 @@ The [Checksums workflow](.github/workflows/checksums.yml) runs that same check o
 
 **Release watcher.** The [Watch FNIRSI workflow](.github/workflows/watch-fnirsi.yml) runs `tools/Watch-Fnirsi.ps1` every day. It reads FNB58 listings from FNIRSI's international download feed and its Chinese firmware list ([fnirsi.cn](https://www.fnirsi.cn/firmware.html)), which has carried releases first, and compares them with `tools/fnirsi-watch.json`. When something is new, changed or removed, `tools/Import-Release.ps1` downloads it, adds the files unchanged, updates the README, `SHA256SUMS` and the snapshot, and the workflow opens a pull request. The pull request is a draft when something needs writing first, such as a translation of a Chinese-only changelog. Closing it without merging dismisses those changes.
 
-The script never overwrites a file in the archive. Manuals and anything it can't identify go in an issue titled *FNIRSI's FNB58 downloads have changed* instead. So does everything else if the pull request can't be opened. That needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; without it, the issue links to a prepared branch. Issues and pull requests are assigned to the repository's owner, so GitHub notifies them, and an open issue gets a comment when something else changes. If Issues are turned off, the run fails instead, so GitHub emails a notification. It also fails if a FNIRSI site can't be read or its layout changes.
+The script never overwrites a file in the archive. Manuals, a new UsbMeter that comes as a plain `.exe` and anything it can't identify go in an issue titled *FNIRSI's FNB58 downloads have changed* instead. So does everything else if the pull request can't be opened. That needs **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests**; without it, the issue links to a prepared branch. Issues and pull requests are assigned to the repository's owner, so GitHub notifies them, and an open issue gets a comment when something else changes. If Issues are turned off, the run fails instead, so GitHub emails a notification. It also fails if a FNIRSI site can't be read or its layout changes.
 
 GitHub turns off scheduled workflows after 60 days without activity in the repository. Once `main` has been quiet for 45 days, the watcher opens an issue that says how to keep it running.
 

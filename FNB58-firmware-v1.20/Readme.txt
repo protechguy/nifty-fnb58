@@ -1,17 +1,17 @@
 Modification record:
 *********************************************************************************************************************
-* V1.20  2026-12-04
-* 1- Added a protocol for linking with the PC software.
-* 2- Fixed QC2/QC3 voltage detection failing to trigger.
-* 3- Added PD3.2 protocol handling. Improved the voltage display for AVS-type protocols when detecting PD3.2 on its own.
-* 4- Fixed VOOC detection failures.
-* 5- Fixed VOOC detection taking too long during protocol auto-detection.
-* 6- Fixed being unable to adjust after VOOC detection.
-* 7- Changed the auto-detect screen: UFCS/VFCP and QC4/5 added to auto-detection.
+* V1.20  2026-12-09
+* 1- Added host PC linkage protocol
+* 2- Improved QC2.0 / QC3.0 voltage detection trigger reliability
+* 3- Added PD3.2 protocol handling support. Optimized PD3.2 standalone detection display for AVS-type voltage values
+* 4- Resolved VOOC detection failures
+* 5- Reduced VOOC detection duration in auto-detection
+* 6- Fixed the issue where VOOC could not be adjusted after detection
+* 7- Updated the auto-detection UI: added UFCS/VFCP and QC4/5 to the auto-detection page
 
 *********************************************************************************************************************
-* V1.18
-* 1- Fixed a green screen on a small number of devices after flashing V1.17.
+* V1.18  2026-07-28
+* 1- Fixed some known issues.
 
 *********************************************************************************************************************
 * V1.15  2026-04-30
